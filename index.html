@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROVOPAR - Sistema Integrado</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; 
+            background-color: #f4f6f9; 
+            height: 100vh; 
+            overflow: hidden; 
+        }
+        
+        /* SIDEBAR / MENU SUPERIOR MOBILE */
+        .sidebar { 
+            width: 250px; 
+            background: linear-gradient(180deg, #243b55, #141e30); 
+            color: white; 
+            padding: 20px; 
+            flex-shrink: 0; 
+            position: relative; 
+            transition: 0.3s;
+            z-index: 1000;
+        }
+
+        .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+        .logo i { color: #ff4d4d; font-size: 22px; }
+        
+        .menu { display: flex; flex-direction: column; }
+        .menu button { 
+            width: 100%; padding: 12px; border: none; background: transparent; 
+            color: white; text-align: left; border-radius: 8px; cursor: pointer; 
+            margin-bottom: 8px; transition: 0.3s; font-size: 15px; 
+            display: flex; align-items: center; gap: 12px; 
+        }
+        .menu button i { font-size: 18px; width: 25px; text-align: center; }
+        .menu button:hover, .menu button.active { background-color: #4f6ef7; }
+        
+        .footer-info { position: absolute; bottom: 20px; font-size: 11px; opacity: 0.6; line-height: 1.4; }
+
+        /* MAIN CONTENT */
+        .main { flex: 1; padding: 25px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; }
+        .header h1 { font-size: 28px; font-weight: 700; }
+        .user-info { display: flex; align-items: center; gap: 15px; font-size: 14px; }
+
+        .section-content { display: none; }
+        .section-content.active { display: block; }
+
+        /* GRID RESPONSIVO */
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); 
+            gap: 20px; 
+        }
+        
+        .card { 
+            background: white; border-radius: 14px; padding: 15px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08); margin-bottom: 10px; 
+            overflow-x: auto; /* Garante que tabelas não quebrem o card no mobile */
+        }
+
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
+        .card-header h3 { font-size: 16px; display: flex; align-items: center; gap: 8px; }
+
+        /* TABELAS */
+        .table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 10px; min-width: 400px; }
+        .table th { text-align: left; padding: 8px; background: #f8f9fa; color: #333; }
+        .table td { padding: 8px; border-top: 1px solid #eee; }
+
+        /* BOTÕES E CORES */
+        .btn-add { border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .btn-view { width: 100%; padding: 8px; border: 1px solid #ddd; background: #f9fafc; border-radius: 8px; cursor: pointer; font-size: 13px; color: #666; }
+        .btn-action { border: none; background: none; cursor: pointer; padding: 4px; font-size: 14px; }
+        .btn-delete { color: #ff6b6b; }
+        .btn-toggle { background: #eee; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; }
+
+        .purple { background-color: #6c63ff; color: white; }
+        .green { background-color: #2ecc71; color: white; }
+        .blue { background-color: #3498db; color: white; }
+        .orange { background-color: #e67e22; color: white; }
+        .red { background-color: #e74c3c; color: white; }
+
+        input, select { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; }
+
+        .caixa-box { 
+            background: linear-gradient(135deg, #2ecc71, #27ae60); color: white; 
+            padding: 25px; border-radius: 12px; margin-bottom: 20px; 
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
+        }
+        
+        .badge-emprestimo { background: #f39c12; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; }
+        #hist-vendas-content { display: none; margin-top: 10px; }
+
+        /* MEDIA QUERIES PARA TELEMÓVEL */
+        @media (max-width: 768px) {
+            body { flex-direction: column; overflow-y: auto; }
+            
+            .sidebar { 
+                width: 100%; padding: 15px; height: auto; 
+                position: sticky; top: 0; box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            }
+            
+            .logo { margin-bottom: 15px; justify-content: center; }
+            
+            .menu { 
+                flex-direction: row; 
+                overflow-x: auto; /* Menu rolável lateralmente no telemóvel */
+                gap: 10px; 
+                padding-bottom: 5px;
+            }
+            
+            .menu button { 
+                width: auto; white-space: nowrap; padding: 8px 15px; 
+                margin-bottom: 0; font-size: 13px; 
+            }
+            
+            .footer-info { display: none; }
+            
+            .main { padding: 15px; overflow-y: visible; }
+            .header h1 { font-size: 22px; }
+            .grid { grid-template-columns: 1fr; }
+            
+            .caixa-box { padding: 15px; text-align: center; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo"><i class="fa-solid fa-heart"></i><h2>PROVOPAR</h2></div>
+    <div class="menu">
+        <button class="nav-btn active" onclick="showSection('estoque', this)"><i class="fa-solid fa-boxes-stacked"></i> Estoque</button>
+        <button class="nav-btn" onclick="showSection('doacoes', this)"><i class="fa-solid fa-hand-holding-heart"></i> Doações</button>
+        <button class="nav-btn" onclick="showSection('loja', this)"><i class="fa-solid fa-store"></i> Loja</button>
+        <button class="nav-btn" onclick="showSection('vendas', this)"><i class="fa-solid fa-cash-register"></i> Vendas</button>
+        <button class="nav-btn" onclick="showSection('funcionarios', this)"><i class="fa-solid fa-users"></i> Equipa</button>
+        <button class="nav-btn" onclick="showSection('eventos', this)"><i class="fa-solid fa-calendar-days"></i> Eventos</button>
+    </div>
+    <div class="footer-info">PROVOPAR Ação Social<br>Capanema - PR</div>
+</div>
+
+<div class="main">
+    <div class="header">
+        <div><h1 id="page-title">Controle de Estoque</h1></div>
+        <div class="user-info"><span><i class="fa-solid fa-circle-user"></i> Administrador</span></div>
+    </div>
+
+    <div id="estoque" class="section-content active">
+        <div class="grid">
+            <div class="card">
+                <div class="card-header"><h3 style="color:#6c63ff"><i class="fa-solid fa-shirt"></i> Roupas</h3><button class="btn-add purple" onclick="addItem('roupas')">+ Adicionar</button></div>
+                <table class="table"><thead><tr><th>Nome</th><th>Qtd</th><th>Valor</th><th>Ações</th></tr></thead><tbody id="list-roupas"></tbody></table>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3 style="color:#2ecc71"><i class="fa-solid fa-basket-shopping"></i> Alimentos</h3><button class="btn-add green" onclick="addItem('alimentos')">+ Adicionar</button></div>
+                <table class="table"><thead><tr><th>Nome</th><th>Qtd</th><th>Valor</th><th>Ações</th></tr></thead><tbody id="list-alimentos"></tbody></table>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3 style="color:#3498db"><i class="fa-solid fa-wheelchair"></i> Banco Ortopédico</h3><button class="btn-add blue" onclick="addItem('ortopedico')">+ Adicionar</button></div>
+                <table class="table"><thead><tr><th>Nome</th><th>Qtd</th><th>Valor</th><th>Ações</th></tr></thead><tbody id="list-ortopedico"></tbody></table>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3 style="color:#e67e22"><i class="fa-solid fa-scissors"></i> Artesanato</h3><button class="btn-add orange" onclick="addItem('artesanato')">+ Adicionar</button></div>
+                <table class="table"><thead><tr><th>Nome</th><th>Qtd</th><th>Valor</th><th>Ações</th></tr></thead><tbody id="list-artesanato"></tbody></table>
+            </div>
+        </div>
+    </div>
+
+    <div id="doacoes" class="section-content">
+        <div class="grid">
+            <div class="card">
+                <h3>Registrar Doação (Saída)</h3>
+                <label>Item do Estoque:</label>
+                <select id="doa-item"></select>
+                <input type="number" id="doa-qtd" placeholder="Quantidade a doar">
+                <input type="text" id="doa-destino" placeholder="Destinatário/Família">
+                <button class="btn-add green" style="width:100%; margin-top:10px" onclick="registrarDoacao()">Confirmar Doação</button>
+            </div>
+            <div class="card">
+                <h3>Empréstimo (Banco Ortopédico)</h3>
+                <label>Equipamento:</label>
+                <select id="emp-item"></select>
+                <input type="text" id="emp-nome" placeholder="Nome de quem retirou">
+                <input type="date" id="emp-data" title="Data de Devolução Prevista">
+                <button class="btn-add blue" style="width:100%; margin-top:10px" onclick="registrarEmprestimo()">Registrar Empréstimo</button>
+            </div>
+        </div>
+        <div class="card" style="margin-top:20px">
+            <h3>Registros Recentes</h3>
+            <table class="table">
+                <thead><tr><th>Tipo</th><th>Item</th><th>Qtd</th><th>Para</th><th>Data</th><th>Ações</th></tr></thead>
+                <tbody id="list-historico-doacoes"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="vendas" class="section-content">
+        <div class="caixa-box"><div><p>Total em Caixa</p><h2 id="saldo-txt">R$ 0,00</h2></div><button class="btn-add white" style="background:rgba(255,255,255,0.2)" onclick="editarCaixa()">Editar Saldo</button></div>
+        <div class="grid">
+            <div class="card">
+                <h3>Nova Venda</h3>
+                <label>Produto:</label><select id="v-prod"></select>
+                <label>Vendedor:</label><select id="v-func"></select>
+                <label>Qtd:</label><input type="number" id="v-qtd" value="1">
+                <button class="btn-add green" style="width:100%" onclick="fazerVenda()">Finalizar Venda</button>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>Histórico</h3>
+                    <button class="btn-toggle" onclick="toggleHistorico()">Ver mais/menos</button>
+                </div>
+                <div id="hist-vendas-content" style="display: block;">
+                    <table class="table"><thead><tr><th>Data/Hora</th><th>Produto</th><th>Vendedor</th><th>Total</th><th>Ações</th></tr></thead><tbody id="list-vendas"></tbody></table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="loja" class="section-content">
+        <div class="card">
+            <div class="card-header"><h3 style="color:#e74c3c">Produtos da Loja</h3><button class="btn-add red" onclick="addItem('produtos')">+ Adicionar</button></div>
+            <table class="table"><thead><tr><th>Nome</th><th>Qtd</th><th>Preço</th><th>Ações</th></tr></thead><tbody id="list-produtos"></tbody></table>
+        </div>
+    </div>
+
+    <div id="funcionarios" class="section-content">
+        <div class="card">
+            <div class="card-header"><h3 style="color:#3498db">Colaboradores</h3><button class="btn-add blue" onclick="addFunc()">+ Novo</button></div>
+            <table class="table"><thead><tr><th>Nome</th><th>Cargo</th><th>Ações</th></tr></thead><tbody id="list-funcionarios"></tbody></table>
+        </div>
+    </div>
+
+    <div id="eventos" class="section-content">
+        <div class="grid">
+            <div class="card"><h3>Novo Evento</h3><input type="text" id="ev-nome" placeholder="Nome"><input type="text" id="ev-local" placeholder="Local"><div style="display:flex; gap:10px"><input type="date" id="ev-data"><input type="time" id="ev-hora"></div><button class="btn-add purple" style="width:100%" onclick="salvarEvento()">Salvar</button></div>
+            <div class="card"><h3>Agenda</h3><div id="lista-eventos-display"></div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let dados = JSON.parse(localStorage.getItem('provopar_v3')) || {
+        roupas: [], alimentos: [], ortopedico: [], artesanato: [], produtos: [], 
+        funcionarios: [], eventos: [], vendas: [], doacoes: [], caixa: 0
+    };
+
+    function save() { 
+        localStorage.setItem('provopar_v3', JSON.stringify(dados)); 
+        render(); 
+    }
+
+    function showSection(id, btn) {
+        document.querySelectorAll('.section-content').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+        
+        const titulos = {
+            'estoque': 'Controle de Estoque',
+            'doacoes': 'Doações e Empréstimos',
+            'loja': 'Produtos da Loja',
+            'vendas': 'Vendas e Caixa',
+            'funcionarios': 'Equipa de Trabalho',
+            'eventos': 'Agenda de Eventos'
+        };
+        document.getElementById('page-title').innerText = titulos[id];
+    }
+
+    function addItem(cat) {
+        let n = prompt("Nome do item:");
+        let q = parseInt(prompt("Quantidade:"));
+        let v = prompt("Valor Unitário (Opcional):") || "0,00";
+        if(n && !isNaN(q)) { dados[cat].push({id: Date.now(), n, q, v, cat}); save(); }
+    }
+
+    function registrarDoacao() {
+        let combo = document.getElementById('doa-item').value.split('|');
+        let cat = combo[0];
+        let id = combo[1];
+        let qtd = parseInt(document.getElementById('doa-qtd').value);
+        let destino = document.getElementById('doa-destino').value;
+
+        let item = dados[cat].find(i => i.id == id);
+        if(item && item.q >= qtd) {
+            item.q -= qtd;
+            dados.doacoes.push({id: Date.now(), tipo: 'Doação', item: item.n, qtd: qtd, para: destino, data: new Date().toLocaleDateString()});
+            save();
+            alert("Sucesso!");
+        } else { alert("Estoque insuficiente!"); }
+    }
+
+    function registrarEmprestimo() {
+        let id = document.getElementById('emp-item').value;
+        let nome = document.getElementById('emp-nome').value;
+        let data = document.getElementById('emp-data').value;
+        let item = dados.ortopedico.find(i => i.id == id);
+        if(item && item.q > 0) {
+            item.q -= 1;
+            dados.doacoes.push({id: Date.now(), tipo: 'Empréstimo', item: item.n, qtd: 1, para: nome + " (Dev: "+data+")", data: new Date().toLocaleDateString()});
+            save();
+            alert("Registrado!");
+        } else { alert("Indisponível!"); }
+    }
+
+    function addFunc() { 
+        let n = prompt("Nome:"); 
+        let c = prompt("Cargo:");
+        if(n && c) { dados.funcionarios.push({id: Date.now(), n, c}); save(); } 
+    }
+
+    function editarCaixa() { 
+        let n = prompt("Definir novo saldo (Ex: 150.50):", dados.caixa); 
+        if(n !== null) { dados.caixa = parseFloat(n) || 0; save(); } 
+    }
+    
+    function salvarEvento() {
+        const ev = {id: Date.now(), n: document.getElementById('ev-nome').value, l: document.getElementById('ev-local').value, d: document.getElementById('ev-data').value, h: document.getElementById('ev-hora').value};
+        if(ev.n) { dados.eventos.push(ev); save(); }
+    }
+    
+    function deletar(cat, id) { 
+        if(confirm("Deseja apagar?")) { 
+            dados[cat] = dados[cat].filter(i => i.id !== id); 
+            save(); 
+        } 
+    }
+
+    function toggleHistorico() {
+        const content = document.getElementById('hist-vendas-content');
+        content.style.display = (content.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function fazerVenda() {
+        let pId = document.getElementById('v-prod').value;
+        let fNome = document.getElementById('v-func').value;
+        let qtd = parseInt(document.getElementById('v-qtd').value);
+        let prod = dados.produtos.find(i => i.id == pId);
+        let func = dados.funcionarios.find(f => f.n == fNome);
+
+        if(prod && prod.q >= qtd) {
+            prod.q -= qtd; 
+            let total = parseFloat(prod.v.toString().replace(',', '.')) * qtd;
+            dados.caixa += total;
+            dados.vendas.push({id: Date.now(), d: new Date().toLocaleDateString(), n: prod.n, v: total.toFixed(2), vendedor: fNome});
+            save();
+            alert("Venda Concluída!");
+        } else { alert("Erro de estoque!"); }
+    }
+
+    function render() {
+        // Listas de Estoque
+        ['roupas', 'alimentos', 'ortopedico', 'artesanato', 'produtos'].forEach(cat => {
+            let container = document.getElementById('list-'+cat);
+            if(container) {
+                container.innerHTML = dados[cat].map(i => `
+                    <tr><td>${i.n}</td><td>${i.q}</td><td>R$ ${i.v}</td><td>
+                    <button class="btn-action btn-delete" onclick="deletar('${cat}', ${i.id})"><i class="fa-solid fa-trash"></i></button></td></tr>
+                `).join('');
+            }
+        });
+
+        // Selects
+        let optionsDoa = "";
+        ['roupas', 'alimentos', 'ortopedico', 'artesanato'].forEach(cat => {
+            dados[cat].forEach(i => { optionsDoa += `<option value="${cat}|${i.id}">${cat.toUpperCase()} - ${i.n} (${i.q})</option>`; });
+        });
+        document.getElementById('doa-item').innerHTML = optionsDoa;
+        document.getElementById('emp-item').innerHTML = dados.ortopedico.map(i => `<option value="${i.id}">${i.n} (${i.q})</option>`).join('');
+        document.getElementById('v-prod').innerHTML = dados.produtos.map(p => `<option value="${p.id}">${p.n} (R$ ${p.v})</option>`).join('');
+        document.getElementById('v-func').innerHTML = dados.funcionarios.map(f => `<option>${f.n}</option>`).join('');
+
+        // Históricos
+        document.getElementById('list-historico-doacoes').innerHTML = dados.doacoes.map(d => `
+            <tr><td><span class="badge-emprestimo" style="background:${d.tipo=='Doação'?'#2ecc71':'#f39c12'}">${d.tipo}</span></td>
+            <td>${d.item}</td><td>${d.qtd}</td><td>${d.para}</td><td>${d.data}</td>
+            <td><button class="btn-action btn-delete" onclick="deletar('doacoes', ${d.id})"><i class="fa-solid fa-trash"></i></button></td></tr>
+        `).join('');
+
+        document.getElementById('list-funcionarios').innerHTML = dados.funcionarios.map(i => `
+            <tr><td>${i.n}</td><td>${i.c}</td><td><button class="btn-action btn-delete" onclick="deletar('funcionarios', ${i.id})"><i class="fa-solid fa-trash"></i></button></td></tr>
+        `).join('');
+        
+        document.getElementById('saldo-txt').innerText = `R$ ${dados.caixa.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+        
+        document.getElementById('list-vendas').innerHTML = dados.vendas.slice().reverse().map(v => `
+            <tr><td>${v.d}</td><td>${v.n}</td><td>${v.vendedor}</td><td>R$ ${v.v}</td>
+            <td><button class="btn-action btn-delete" onclick="deletar('vendas', ${v.id})"><i class="fa-solid fa-trash"></i></button></td></tr>
+        `).join('');
+
+        document.getElementById('lista-eventos-display').innerHTML = dados.eventos.map(i => `
+            <div style="padding:10px; border-bottom:1px solid #eee; display:flex; justify-content:space-between">
+                <div><strong>${i.n}</strong><br><small>${i.d} - ${i.l}</small></div>
+                <button class="btn-action btn-delete" onclick="deletar('eventos', ${i.id})"><i class="fa-solid fa-trash"></i></button>
+            </div>
+        `).join('');
+    }
+
+    render();
+</script>
+</body>
+</html>
